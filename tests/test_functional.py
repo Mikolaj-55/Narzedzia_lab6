@@ -14,3 +14,10 @@ def test_total_due_pln():
     assert apartment_settlement.total_due_pln == total_due
 
 
+def test_get_debtors():
+    parameters = Parameters()
+    manager = Manager(parameters)
+    debtors = manager.get_debtors("apart-polanka",1,2025)
+    assert len(debtors) == 0
+    debtors = manager.get_debtors("apart-polanka",2,2025)
+    assert len(debtors) == 0

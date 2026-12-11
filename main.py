@@ -1,3 +1,4 @@
+import sys
 from src.manager import Manager
 from src.models import Parameters
 
@@ -63,11 +64,29 @@ def display_tenants(manager):
                 print(f"      • {format_currency(transfer.amount_pln):>15}  Date: {transfer.date}  Period: {month_year}")
 
 
+def display_apartment_settlement(manager, apartment_key: str, year: int, month: int):
+    apartment_settlement = manager.get_settlement(apartment_key, year, month)
+    print_section_header("Apartment Settlement")
+    print(f"Key: {apartment_settlement.key}")
+    print(f"Apartment: {apartment_settlement.apartment}")
+    print(f"Year: {apartment_settlement.year}")
+    print(f"Month: {apartment_settlement.month}")
+    print(f"Total Due (PLN): {format_currency(apartment_settlement.total_due_pln)}")
+    print(f"Total Transfers (PLN): {format_currency(apartment_settlement.total_transfers_pln)}")
+    print(f"Balance (PLN): {format_currency(apartment_settlement.balance_pln)}")
+
+
 if __name__ == '__main__':
     parameters = Parameters()
     manager = Manager(parameters)
-
-    display_apartments(manager)
-    display_tenants(manager)
+    if len(sys.argv) == 4:
+        apartment_key = sys.argv[1]
+        year = int(sys.argv[2])
+        month = int(sys.argv[3])
+        apartment_settlement = manager.get_settlement(apartment_key, year, month)
+        display_apartment_settlement(manager, apartment_key, year, month)
+    else:
+        display_apartments(manager)
+        display_tenants(manager)
     
     print(f"\n{'=' * 70}\n")

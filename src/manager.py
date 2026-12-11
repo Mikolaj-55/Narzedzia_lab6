@@ -71,4 +71,24 @@ class Manager:
             )
         for tenant in tenants_in_apartment ] 
     
-    
+    def get_debtors(self, apartment_key, month, year) -> List[Tenant] | None:
+        if month <1 or month > 12:
+            raise ValueError("Month must be between 1 and 12")
+        if apartment_key not in self.apartments:
+            return None
+        apartment_settlement = self.get_settlement(apartment_key, year, month)
+        if apartment_settlement is None:
+            return None
+        tenants_settlements = self.create_tenants_settlements(apartment_settlement)
+        debtors = []
+        for tenant_settlement in tenants_settlements:
+            transfers = 0.0
+            for transfer in self.transfers:
+                tenant_id = transfer.tenant
+                if tenant_id not in self.tenants:
+                    continue
+                if self.tenants[tenant_id].name == tenant_settlement.tenant and transfer.settlement_month == month and transfer.settlement_year == year:
+                    transfers += transfer.amount_pln
+            if transfers < tenant_settlement.total_due_pln and tenant_id in self.tenants:
+                debtors.append(self.tenants[tenant_id])
+        return debtors
